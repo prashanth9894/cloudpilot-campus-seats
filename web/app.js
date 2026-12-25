@@ -1,6 +1,22 @@
 const list = document.querySelector("#list");
 const notice = document.querySelector("#notice");
 const refresh = document.querySelector("#refresh");
+const mine = document.querySelector("#mine");
+function filterBookings() {
+  let visible = 0;
+  for (const card of list.querySelectorAll("article")) {
+    card.hidden =
+      mine.checked && card.querySelector("button").dataset.reserved !== "true";
+    if (!card.hidden) visible++;
+  }
+  if (mine.checked && !visible)
+    notice.textContent =
+      "You have no bookings. Uncheck the filter to see all sessions.";
+}
+mine.addEventListener("change", () => {
+  notice.textContent = mine.checked ? "Your bookings." : "All sessions.";
+  filterBookings();
+});
 let busy = false;
 
 async function load(event) {
@@ -67,7 +83,9 @@ async function load(event) {
       list.append(card);
     }
     notice.textContent = message || "Availability updated.";
-    if (target) list.querySelector('[data-id="' + target + '"]')?.focus();
+    filterBookings();
+    if (target && mine.checked) mine.focus();
+    else if (target) list.querySelector('[data-id="' + target + '"]')?.focus();
   } catch {
     notice.textContent =
       "Could not confirm bookings. Enable browser storage and refresh to retry.";
